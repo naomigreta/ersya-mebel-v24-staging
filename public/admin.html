@@ -6,6 +6,8 @@
 
 .seo-panel{display:grid;grid-template-columns:1.25fr .75fr;gap:14px}.seo-box{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px}.seo-box h2{margin:0 0 8px;font-size:20px}.seo-help{color:var(--muted);font-size:12px}.keyword-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.keyword-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--cream);border-radius:999px;padding:7px 10px;font-size:12px;font-weight:800}.keyword-chip button{border:0;background:transparent;cursor:pointer;font-weight:900;color:var(--danger);padding:0}.serp-preview{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fbfbf8}.serp-title{color:#1a0dab;font-size:18px;line-height:1.25;margin-bottom:4px}.serp-url{color:#188038;font-size:12px;margin-bottom:5px;word-break:break-all}.serp-desc{color:#4d5156;font-size:13px;line-height:1.45}.seo-warning{border-left:4px solid #9b651f;background:#fffaf0;padding:12px;border-radius:10px;color:#6d541f;font-size:12px}.seo-good{border-left:4px solid var(--green);background:#f2f8f3;padding:12px;border-radius:10px;color:#31533e;font-size:12px}@media(max-width:780px){.seo-panel{grid-template-columns:1fr}}
 .login{background:radial-gradient(circle at 50% 0%,#e9f1eb 0%,#f4f5f2 48%,#eef0ec 100%)}.login-box{box-shadow:0 20px 55px rgba(33,74,54,.12);backdrop-filter:blur(3px)}.mark{background:linear-gradient(145deg,#285b43,#173a29);box-shadow:0 7px 18px rgba(33,74,54,.22)}.side,.form,.seo-box,.v7-card,.stat,.product-card{box-shadow:0 8px 24px rgba(31,46,37,.045)}.btn.primary{box-shadow:0 7px 16px rgba(33,74,54,.16)}@media(max-width:760px){.top{box-shadow:0 4px 16px rgba(31,46,37,.06)}.side{box-shadow:none}}
+
+.analytics-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}.analytics-wide{grid-column:1/-1}.analytics-summary{margin-top:14px}.analytics-chart{width:100%;min-height:210px;overflow:hidden}.analytics-chart svg{display:block;width:100%;height:auto;min-height:190px}.analytics-bars{display:grid;gap:13px}.analytics-bar-row{display:grid;grid-template-columns:minmax(80px,1fr) minmax(80px,2fr) auto;gap:10px;align-items:center;font-size:12px}.analytics-bar-track{height:10px;background:#edf0eb;border-radius:999px;overflow:hidden}.analytics-bar-fill{height:100%;background:#285b43;border-radius:999px}.analytics-list{display:grid;gap:10px}.analytics-list-row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:9px;font-size:12px}.analytics-list-row:last-child{border-bottom:0}.analytics-table-wrap{overflow-x:auto}table.analytics-table{width:100%;border-collapse:collapse;font-size:12px;min-width:420px}table.analytics-table th,table.analytics-table td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}table.analytics-table th{color:var(--muted);font-weight:800}#analyticsDays{border:1px solid var(--line);border-radius:11px;padding:10px;background:#fff}@media(max-width:780px){.analytics-grid{grid-template-columns:1fr}.analytics-wide{grid-column:auto}.analytics-bar-row{grid-template-columns:minmax(72px,1fr) minmax(60px,1.3fr) auto}.analytics-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:470px){.analytics-summary{grid-template-columns:1fr 1fr}.analytics-summary .v7-card strong{font-size:20px}.analytics-bar-row{grid-template-columns:78px minmax(45px,1fr) 44px;gap:7px}}
 </style><script src="ersya-supabase-config.js"></script>
 <script src="supabase-lite.js"></script>
 <meta name="application-version" content="V24.2.4-AUTOPILOT-PICKER-RECOVERY"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"></head><body>
@@ -36,6 +38,7 @@
 <aside class="side">
 <button class="active" data-panel="dashboard" onclick="switchPanel('dashboard')">Ringkasan</button>
 <button data-panel="products" onclick="switchPanel('products')">Produk</button>
+<button data-panel="analytics" onclick="switchPanel('analytics');loadAnalyticsDashboard()">Statistik Pengunjung</button>
 <button data-panel="autopilot" onclick="switchPanel('autopilot')">Auto Pilot</button>
 <button data-panel="add" onclick="goAdd()">Tambah</button>
 <button data-panel="settings" onclick="switchPanel('settings')">Pengaturan</button>
@@ -65,6 +68,26 @@
 <div class="notice" id="dashboardStatus" style="margin-bottom:0"><b>Status saat ini: MEMERIKSA…</b> Sistem akan memastikan database dan penyimpanan foto dapat diakses sebelum data dianggap online.</div>
 </div>
 </section>
+
+<section class="panel" id="panel-analytics">
+<div class="head"><div><h1>Statistik Pengunjung</h1><p>Data website hanya terlihat oleh Admin yang sudah login.</p></div><div class="v7-actions"><select id="analyticsDays" aria-label="Rentang laporan"><option value="7">7 hari</option><option value="30" selected>30 hari</option><option value="90">90 hari</option></select><button class="btn primary" id="analyticsRefresh" type="button" onclick="loadAnalyticsDashboard(true)">Perbarui Data</button></div></div>
+<div id="analyticsStatus" class="notice" role="status" aria-live="polite">Memuat laporan statistik. Data diambil secara aman dari Google Analytics dan Search Console.</div>
+<div class="v7-grid analytics-summary">
+<div class="v7-card"><span>Pengunjung</span><strong id="analyticsUsers">—</strong><span>Total pengguna unik GA4</span></div>
+<div class="v7-card"><span>Sesi kunjungan</span><strong id="analyticsSessions">—</strong><span>Total sesi pada periode</span></div>
+<div class="v7-card"><span>Tampilan halaman</span><strong id="analyticsViews">—</strong><span>Page views dari GA4</span></div>
+<div class="v7-card"><span>Google Search clicks</span><strong id="analyticsClicks">—</strong><span>Klik organik dari Search Console</span></div>
+</div>
+<div class="analytics-grid" style="margin-top:14px">
+<div class="form analytics-wide"><div class="head"><div><h3 style="margin:0">Tren pengunjung harian</h3><p>Pengguna unik per hari, menurut GA4</p></div></div><div id="analyticsTrend" class="analytics-chart"><div class="v7-mini">Grafik akan tampil setelah koneksi Google disiapkan.</div></div></div>
+<div class="form"><div class="head"><div><h3 style="margin:0">Perangkat</h3><p>Desktop, HP, dan tablet</p></div></div><div id="analyticsDevices"><div class="v7-mini">Belum ada data perangkat.</div></div></div>
+<div class="form"><div class="head"><div><h3 style="margin:0">Kota pengunjung</h3><p>Perkiraan lokasi berdasarkan data GA4</p></div></div><div id="analyticsCities"><div class="v7-mini">Belum ada data kota.</div></div></div>
+<div class="form"><div class="head"><div><h3 style="margin:0">Halaman paling banyak dibuka</h3><p>Jalur halaman website menurut GA4</p></div></div><div id="analyticsPages"><div class="v7-mini">Belum ada data halaman.</div></div></div>
+<div class="form analytics-wide"><div class="head"><div><h3 style="margin:0">Pencarian Google teratas</h3><p>Kueri organik dari Search Console. Data terbaru dapat tertunda sekitar beberapa hari.</p></div></div><div id="analyticsQueries"><div class="v7-mini">Belum ada data pencarian.</div></div></div>
+</div>
+<div class="v7-mini" id="analyticsUpdated" style="margin-top:10px"></div>
+</section>
+
 <section class="panel" id="panel-products">
 <div class="head"><div><h1>Katalog Produk</h1><p>Kelola produk yang tampil di website.</p></div><button class="btn primary" id="addTop" onclick="goAdd()">+ Tambah Produk</button></div>
 <div class="cards" style="margin-bottom:14px"><div class="stat"><strong id="total">0</strong><span>Total produk</span></div><div class="stat"><strong id="published">0</strong><span>Tampil di website</span></div><div class="stat"><strong id="hiddenCount">0</strong><span>Disembunyikan</span></div></div>
@@ -271,7 +294,7 @@ window.ersyaPreparePhotoStorage=preparePhotoStorage;
 function toast(s){const t=document.querySelector("#toast");t.textContent=s;t.classList.add("show");clearTimeout(window.__toast);window.__toast=setTimeout(()=>t.classList.remove("show"),1900)}
 function isAdmin(){return String(role||"").toLowerCase()==="admin"}
 window.isAdmin=isAdmin;
-function applyRole(){document.querySelector("#roleBadge").textContent=role.toUpperCase();const admin=isAdmin();document.querySelectorAll('[data-panel="add"],[data-panel="autopilot"],[data-panel="settings"],[data-panel="tools"],[data-panel="seo"]').forEach(b=>b.style.display=admin?"":"none");document.querySelector("#addTop").style.display=admin?"":"none"}
+function applyRole(){document.querySelector("#roleBadge").textContent=role.toUpperCase();const admin=isAdmin();document.querySelectorAll('[data-panel="add"],[data-panel="autopilot"],[data-panel="settings"],[data-panel="tools"],[data-panel="seo"],[data-panel="analytics"]').forEach(b=>b.style.display=admin?"":"none");document.querySelector("#addTop").style.display=admin?"":"none"}
 function adminPanelStorageKey(){return "ersya_admin_last_panel_v1_"+String(window.ERSYA_ADMIN_USER_ID||"session")}
 const ADMIN_LAST_PANEL_GLOBAL_KEY="ersya_admin_last_panel_v1_global";
 function saveAdminPanelPreference(id){try{localStorage.setItem(adminPanelStorageKey(),id);if(isAdmin())localStorage.setItem(ADMIN_LAST_PANEL_GLOBAL_KEY,id)}catch(_){}}
@@ -529,7 +552,7 @@ async function apRestoreAdminState(){
  if(!isAdmin())return;
  let lastPanel="dashboard";
  try{lastPanel=localStorage.getItem(adminPanelStorageKey())||localStorage.getItem(ADMIN_LAST_PANEL_GLOBAL_KEY)||"dashboard"}catch(_){}
- if(!["dashboard","products","add","autopilot","settings","seo","users","tools","go-live"].includes(lastPanel))lastPanel="dashboard";
+ if(!["dashboard","products","analytics","add","autopilot","settings","seo","users","tools","go-live"].includes(lastPanel))lastPanel="dashboard";
  // Restore the panel before waiting for IndexedDB so returning from Android gallery does not flash/reset to dashboard.
  switchPanel(lastPanel);
  let draftRestored=false;
