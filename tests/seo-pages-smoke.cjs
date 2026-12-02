@@ -23,6 +23,11 @@ for (const page of pages) {
   assert.match(html, /<title>[^<]+<\/title>/, page.slug + ': title missing');
   assert.match(html, /<meta name="description" content="[^"]+"/, page.slug + ': description missing');
   assert.match(html, expectedRobots, page.slug + ': robots directive must match the deployment context');
+  if (buildContext === 'production') {
+    assert.match(html, /G-PH87X8PJG9/, page.slug + ': GA4 measurement ID missing');
+  } else {
+    assert.doesNotMatch(html, /G-PH87X8PJG9/, page.slug + ': GA4 must not run on preview deploys');
+  }
   assert.match(html, /<link rel="canonical" href="https:\/\/ersyafurniture\.netlify\.app\/[a-z0-9-]+\/">/, page.slug + ': canonical missing');
   assert.match(html, /<h1>[^<]+<\/h1>/, page.slug + ': H1 missing');
   assert.match(html, /application\/ld\+json/, page.slug + ': structured data missing');
