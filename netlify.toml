@@ -16,12 +16,9 @@
   status = 200
   force = true
 
-[[redirects]]
-  from = "/produk/:slug"
-  to = "/produk/:slug/"
-  status = 301
-  force = true
-
+# IMPORTANT: Netlify normalizes paths before redirect matching.
+# Do not redirect /produk/:slug to /produk/:slug/; that creates a self-redirect.
+# Keep this internal rewrite so the canonical trailing-slash product URL is served by the function.
 [[redirects]]
   from = "/produk/:slug/"
   to = "/.netlify/functions/product-page?slug=:slug"
