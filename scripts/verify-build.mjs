@@ -16,6 +16,7 @@ const required = [
   'netlify/functions/product-page.js',
   'netlify/functions/sitemap.js',
   'netlify/functions/analyze-product-image.js',
+  'netlify/functions/analytics-dashboard.js',
   'SQL-ERSYA-MEBEL-AUTOPILOT-MASSAL.txt'
 ];
 const failures = [];
@@ -67,7 +68,7 @@ const productFunction = fs.readFileSync(path.join(root, 'netlify/functions/produ
 if (!productFunction.includes('seo_keywords') || !productFunction.includes('name=\"keywords\"')) {
   failures.push('Halaman SEO produk belum membaca/merender kata kunci produk.');
 }
-for (const rel of ['netlify/functions/product-page.js', 'netlify/functions/sitemap.js', 'netlify/functions/analyze-product-image.js']) {
+for (const rel of ['netlify/functions/product-page.js', 'netlify/functions/sitemap.js', 'netlify/functions/analyze-product-image.js', 'netlify/functions/analytics-dashboard.js']) {
   const r = spawnSync(process.execPath, ['--check', rel], { cwd: root, encoding: 'utf8' });
   if (r.status !== 0) failures.push(`${rel}: syntax error\n${r.stderr || r.stdout}`);
 }
@@ -76,7 +77,7 @@ for (const requiredText of ['publish = "public"', 'directory = "netlify/function
   if (!config.includes(requiredText)) failures.push(`netlify.toml: pengaturan wajib hilang: ${requiredText}`);
 }
 const adminHtml = fs.readFileSync(path.join(root, 'public/admin.html'), 'utf8');
-for (const feature of ['panel-autopilot', 'apPhotos', 'enqueueAutoPilotPhotos', 'analyzeAutoPilotFiles', 'apLocalCustomSchedule', 'data-ap-field', 'image_alt', 'scheduled_at']) {
+for (const feature of ['panel-autopilot', 'apPhotos', 'enqueueAutoPilotPhotos', 'analyzeAutoPilotFiles', 'apLocalCustomSchedule', 'data-ap-field', 'image_alt', 'scheduled_at', 'panel-analytics', 'analyticsTrend', 'analyticsDevices', 'analyticsCities', 'analyticsQueries', 'loadAnalyticsDashboard']) {
   if (!adminHtml.includes(feature)) failures.push(`Autopilot: fitur tidak ditemukan: ${feature}`);
 }
 const aiFunction = fs.readFileSync(path.join(root, 'netlify/functions/analyze-product-image.js'), 'utf8');
@@ -84,6 +85,7 @@ if (!aiFunction.includes('requireAdmin') || !aiFunction.includes('ERSYA_GEMINI_A
 if (!aiFunction.includes('MAX_ANALYSIS_IMAGE_BYTES') || !aiFunction.includes('response.body.getReader') || !aiFunction.includes('15000')) failures.push('Pengambilan foto AI harus membatasi ukuran saat streaming dan memiliki batas waktu jaringan.');
 const publicHtml = fs.readFileSync(path.join(root, 'public/index.html'), 'utf8');
 if (!publicHtml.includes('/produk/')) failures.push('Homepage belum memiliki tautan produk individual.');
+if (/panel-analytics|analyticsTrend|analyticsQueries/.test(publicHtml)) failures.push('Grafik analytics tidak boleh berada di website publik; semua grafik harus di panel Admin.');
 const localBusinessJson = [...publicHtml.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)]
   .filter(m => /type\s*=\s*["']application\/ld\+json["']/i.test(m[1] || ''))
   .map(m => { try { return JSON.parse(m[2]); } catch (_) { return null; } })
