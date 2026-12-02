@@ -43,7 +43,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Guard locked Admin, PWA, Gemini files
+      - name: Guard locked PWA, Supabase config, and Gemini files
         run: |
           git fetch origin main
           git diff --exit-code origin/main...HEAD -- \
@@ -84,11 +84,25 @@ jobs:
           environment variables and secrets unchanged. Do not execute SQL files in this
           package as part of this SEO release.
 
-          Public tracking uses GA4 on production pages. The requested visitor charts,
-          device/city dashboard, and search-query reporting are NOT implemented in this
-          release. They are reserved for the authenticated Admin panel only; no analytics
-          charts or reports are added to the public website. Admin/PWA/Auto Pilot/Gemini
-          files are protected and unchanged in this SEO branch.
+          This release INCLUDES the visitor statistics dashboard inside the authenticated
+          Admin panel only: GA4 users/sessions/page views, daily trend, device category,
+          city, popular pages, and Search Console queries/clicks/impressions/position.
+          No analytics chart or report is added to the public website.
+
+          Before dashboard data can appear, add these Netlify environment variables:
+          ERSYA_GOOGLE_SERVICE_ACCOUNT_JSON (secret JSON key),
+          ERSYA_GA4_PROPERTY_ID (numeric GA4 Property ID, not Measurement ID or Stream ID),
+          ERSYA_GSC_SITE_URL=https://ersyafurniture.netlify.app/
+          Follow ANALYTICS-SETUP-ID.txt. Grant the service account Viewer on the GA4
+          property and Full user on the Search Console URL-prefix property. Enable Google
+          Analytics Data API and Search Console API in Google Cloud. Keep the JSON key
+          secret. Existing Gemini/Supabase/Cloudinary variables must remain unchanged.
+
+          Admin analytics is role-gated and read-only. No SQL, migrations, or database
+          schema changes are required. The Admin panel is intentionally updated only to
+          add the statistics dashboard; PWA manifest, service worker, icons, Supabase
+          browser config, Auto Pilot scheduling, photo queue, and Gemini function remain
+          unchanged.
           EOF
           zip -qr release/ERSYA-MEBEL-V24.2.4-SEO-FINAL-READY.zip . \
             -x "./.git/*" "./.source-package/*" "./node_modules/*" "./release/*"
