@@ -68,6 +68,7 @@ for (const page of pages) {
     '<meta name="robots" content="' + robots + '"><meta name="googlebot" content="' + robots + '">',
     '<link rel="canonical" href="' + canonical + '">',
     '<meta name="author" content="ERSYA MEBEL"><meta name="theme-color" content="#214a36">',
+    production ? '<script async src="https://www.googletagmanager.com/gtag/js?id=G-PH87X8PJG9"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){window.dataLayer.push(arguments);}gtag(\'js\',new Date());gtag(\'config\',\'G-PH87X8PJG9\');</script>' : '',
     '<meta property="og:type" content="website"><meta property="og:site_name" content="ERSYA MEBEL">',
     '<meta property="og:locale" content="id_ID"><meta property="og:title" content="' + esc(page.title) + '">',
     '<meta property="og:description" content="' + esc(page.description) + '"><meta property="og:url" content="' + canonical + '">',
