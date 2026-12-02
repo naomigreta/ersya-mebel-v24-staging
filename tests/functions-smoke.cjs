@@ -44,6 +44,8 @@ global.fetch = async (input, init = {}) => {
   assert.equal(page.statusCode, 200);
   assert.match(page.body, /<title>Kursi Cafe Besi \| ERSYA MEBEL<\/title>/);
   assert.match(page.body, /<meta name="robots" content="index,follow">/, 'production product pages can be indexable when site settings allow it');
+  assert.match(page.body, /googletagmanager\.com\/gtag\/js\?id=G-PH87X8PJG9/, 'production product pages must load the configured GA4 library');
+  assert.match(page.body, /gtag\("config","G-PH87X8PJG9"\)/, 'production product pages must initialize the GA4 measurement ID');
   assert.match(page.body, /https:\/\/ersyafurniture\.netlify\.app\/produk\/kursi-cafe-besi\//);
   assert.match(page.body, /<script type="application\/ld\+json">[\s\S]*"@type":"Product"/);
   assert.match(page.body, /res\.cloudinary\.com\/ngj31ef6/);
@@ -73,6 +75,7 @@ global.fetch = async (input, init = {}) => {
   const previewPage = await productModule.handler({ queryStringParameters: { slug: 'kursi-cafe-besi' } });
   assert.equal(previewPage.statusCode, 200);
   assert.match(previewPage.body, /<meta name="robots" content="noindex,nofollow">/, 'deploy preview product pages must be noindex');
+  assert.doesNotMatch(previewPage.body, /G-PH87X8PJG9|googletagmanager\.com\/gtag\/js/, 'deploy preview product pages must not send analytics to the production GA4 property');
   const previewSitemap = await sitemapModule.handler({});
   assert.equal(previewSitemap.headers['X-Robots-Tag'], 'noindex, nofollow', 'deploy preview sitemap must not be indexed');
 
