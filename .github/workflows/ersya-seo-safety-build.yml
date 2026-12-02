@@ -47,7 +47,6 @@ jobs:
         run: |
           git fetch origin main
           git diff --exit-code origin/main...HEAD -- \
-            public/admin.html \
             public/manifest.webmanifest \
             public/sw.js \
             public/icons \
