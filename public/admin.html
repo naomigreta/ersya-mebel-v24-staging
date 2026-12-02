@@ -790,6 +790,81 @@ apPhotoPicker?.addEventListener('change',()=>{apConsumePickerSelection().catch(e
 apPhotoPicker?.addEventListener('cancel',()=>{apClearPhotoPickerPending();apLastPickerSignature=''});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')apPersistDraftOnBackground();else apCheckPickerOnReturn()});
 window.addEventListener('pagehide',apPersistDraftOnBackground);
+
+function analyticsFmt(value){return new Intl.NumberFormat('id-ID').format(Number(value)||0)}
+function analyticsSafeText(value){return esc(String(value==null?'':value))}
+function analyticsTrendSvg(rows){
+ const points=(Array.isArray(rows)?rows:[]).map(row=>({date:String(row.date||''),value:Math.max(0,Number(row.users)||0)}));
+ if(!points.length)return '<div class="notice">Belum ada data tren harian dari GA4 untuk periode ini.</div>';
+ const width=720,height=220,left=38,right=18,top=16,bottom=38,plotW=width-left-right,plotH=height-top-bottom;
+ const max=Math.max(1,...points.map(p=>p.value));
+ const coords=points.map((p,i)=>({x:left+(points.length===1?plotW/2:(i/(points.length-1))*plotW),y:top+plotH-(p.value/max)*plotH,p}));
+ const poly=coords.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ');
+ const area=left+','+(top+plotH)+' '+poly+' '+(left+plotW)+','+(top+plotH);
+ const marks=[0,Math.floor((points.length-1)/2),points.length-1].filter((v,i,a)=>a.indexOf(v)===i);
+ const xLabels=marks.map(i=>'<text x="'+coords[i].x.toFixed(1)+'" y="'+(height-10)+'" text-anchor="middle" fill="#687168" font-size="11">'+analyticsSafeText(points[i].date.slice(5))+'</text>').join('');
+ const guides=[0,.5,1].map(v=>{const y=top+plotH-v*plotH;return '<line x1="'+left+'" y1="'+y.toFixed(1)+'" x2="'+(width-right)+'" y2="'+y.toFixed(1)+'" stroke="#e7e0d3" stroke-width="1"/><text x="30" y="'+(y+4).toFixed(1)+'" text-anchor="end" fill="#687168" font-size="10">'+analyticsFmt(Math.round(max*v))+'</text>'}).join('');
+ const dots=coords.map(p=>'<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="3" fill="#285b43"><title>'+analyticsSafeText(p.p.date)+': '+analyticsFmt(p.p.value)+' pengunjung</title></circle>').join('');
+ return '<svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Grafik pengunjung harian"><defs><linearGradient id="analyticsTrendFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#285b43" stop-opacity=".22"/><stop offset="100%" stop-color="#285b43" stop-opacity="0"/></linearGradient></defs>'+guides+'<polygon points="'+area+'" fill="url(#analyticsTrendFill)"/><polyline points="'+poly+'" fill="none" stroke="#285b43" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+dots+xLabels+'</svg>';
+}
+function analyticsRenderBars(hostId,rows,labelKey,valueKey){
+ const host=document.querySelector('#'+hostId);if(!host)return;
+ if(!Array.isArray(rows)||!rows.length){host.innerHTML='<div class="v7-mini">Belum ada data untuk periode ini.</div>';return}
+ const max=Math.max(1,...rows.map(r=>Number(r[valueKey])||0));
+ host.innerHTML='<div class="analytics-bars">'+rows.map(row=>{const value=Math.max(0,Number(row[valueKey])||0),pct=Math.max(2,Math.round(value/max*100));return '<div class="analytics-bar-row"><span>'+analyticsSafeText(row[labelKey]||'(tidak diketahui)')+'</span><div class="analytics-bar-track"><div class="analytics-bar-fill" style="width:'+pct+'%"></div></div><b>'+analyticsFmt(value)+'</b></div>'}).join('')+'</div>';
+}
+function analyticsRenderList(hostId,rows,labelKey,valueKey,valueLabel){
+ const host=document.querySelector('#'+hostId);if(!host)return;
+ if(!Array.isArray(rows)||!rows.length){host.innerHTML='<div class="v7-mini">Belum ada data untuk periode ini.</div>';return}
+ host.innerHTML='<div class="analytics-list">'+rows.map(row=>'<div class="analytics-list-row"><span style="min-width:0;overflow-wrap:anywhere">'+analyticsSafeText(row[labelKey])+'</span><b>'+analyticsFmt(row[valueKey])+' '+analyticsSafeText(valueLabel)+'</b></div>').join('')+'</div>';
+}
+function analyticsRenderQueries(rows){
+ const host=document.querySelector('#analyticsQueries');if(!host)return;
+ if(!Array.isArray(rows)||!rows.length){host.innerHTML='<div class="v7-mini">Belum ada kueri yang tersedia pada periode ini. Periksa izin Search Console atau tunggu data pencarian terkumpul.</div>';return}
+ host.innerHTML='<div class="analytics-table-wrap"><table class="analytics-table"><thead><tr><th>Kata pencarian</th><th>Klik</th><th>Impresi</th><th>Posisi rata-rata</th></tr></thead><tbody>'+rows.map(row=>'<tr><td>'+analyticsSafeText(row.query)+'</td><td>'+analyticsFmt(row.clicks)+'</td><td>'+analyticsFmt(row.impressions)+'</td><td>'+((Number(row.position)||0).toFixed(1))+'</td></tr>').join('')+'</tbody></table></div>';
+}
+function analyticsSetStatus(message,isWarning){
+ const host=document.querySelector('#analyticsStatus');if(!host)return;
+ host.textContent=message||'';host.style.background=isWarning?'#fff8e8':'#f2f8f3';host.style.borderColor=isWarning?'#ead7a5':'#cfe0d4';host.style.color=isWarning?'#684f1a':'#31533e';
+}
+function analyticsShowSetup(missing){
+ const names=Array.isArray(missing)?missing:[];
+ analyticsSetStatus('Koneksi statistik belum lengkap. Tambahkan '+(names.join(', ')||'kredensial Google')+' pada Netlify Environment Variables. Baca ANALYTICS-SETUP-ID.txt di paket deploy untuk langkah pengaturan.',true);
+ ['analyticsUsers','analyticsSessions','analyticsViews','analyticsClicks'].forEach(id=>{const el=document.querySelector('#'+id);if(el)el.textContent='—'});
+ ['analyticsTrend','analyticsDevices','analyticsCities','analyticsPages','analyticsQueries'].forEach(id=>{const el=document.querySelector('#'+id);if(el)el.innerHTML='<div class="v7-mini">Menunggu koneksi Google.</div>'});
+}
+function renderAnalyticsDashboard(data){
+ if(!data?.configured){analyticsShowSetup(data?.missing);return}
+ const ga=data.analytics||{},gsc=data.searchConsole||{};
+ if(ga.error)analyticsSetStatus('GA4 belum dapat dibaca: '+ga.error,true);
+ else if(gsc.error)analyticsSetStatus('GA4 aktif. Search Console belum dapat dibaca: '+gsc.error,true);
+ else analyticsSetStatus('Data statistik berhasil dimuat. Grafik ini hanya tersedia di panel Admin.',false);
+ const summary=ga.summary||{};
+ const values={analyticsUsers:summary.users,analyticsSessions:summary.sessions,analyticsViews:summary.views,analyticsClicks:(gsc.rows||[]).reduce((sum,row)=>sum+(Number(row.clicks)||0),0)};
+ Object.entries(values).forEach(([id,value])=>{const el=document.querySelector('#'+id);if(el)el.textContent=value==null?'—':analyticsFmt(value)});
+ const trend=document.querySelector('#analyticsTrend');if(trend)trend.innerHTML=analyticsTrendSvg(ga.daily||[]);
+ analyticsRenderBars('analyticsDevices',ga.devices||[],'device','sessions');
+ analyticsRenderBars('analyticsCities',ga.cities||[],'city','sessions');
+ analyticsRenderList('analyticsPages',ga.pages||[],'path','views','tayangan');
+ analyticsRenderQueries(gsc.rows||[]);
+ const updated=document.querySelector('#analyticsUpdated');if(updated)updated.textContent='Pembaruan: '+(data.updatedAt?new Date(data.updatedAt).toLocaleString('id-ID'):'baru saja')+'. Data Search Console mencakup '+(gsc.startDate||'')+' sampai '+(gsc.endDate||'')+'; laporan Google dapat mengalami keterlambatan.';
+}
+async function loadAnalyticsDashboard(force){
+ if(!isAdmin()){toast('Statistik hanya dapat dilihat oleh Admin.');return}
+ const status=document.querySelector('#analyticsStatus'),button=document.querySelector('#analyticsRefresh');
+ if(button){button.disabled=true;button.textContent='Memuat…'}
+ if(status)status.textContent='Mengambil data GA4 dan Search Console secara aman…';
+ try{
+  const token=await apGetAdminToken();
+  const days=Number(document.querySelector('#analyticsDays')?.value||30);
+  const response=await fetch('/.netlify/functions/analytics-dashboard?days='+([7,30,90].includes(days)?days:30),{method:'GET',headers:{Authorization:'Bearer '+token},cache:'no-store'});
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok||!payload.ok)throw new Error(payload.error||'Laporan statistik tidak dapat dimuat.');
+  renderAnalyticsDashboard(payload);
+ }catch(error){analyticsSetStatus(error?.message||'Laporan statistik tidak dapat dimuat.',true)}
+ finally{if(button){button.disabled=false;button.textContent='Perbarui Data'}}
+}
+
 window.addEventListener('focus',apCheckPickerOnReturn);
 document.querySelector('#apFileList')?.addEventListener('input',e=>{const field=e.target.dataset.apField;if(!field)return;const row=e.target.closest('[data-ap-row]'),i=Number(row?.dataset.apRow);const item=autoPilotFiles[i];if(!item)return;if(field==='seoKeywords')item.seoKeywords=e.target.value.split(',').map(v=>v.trim()).filter(Boolean);else item[field]=e.target.value;if(field==='name'&&!item.slugManual)item.slug=apSlug(item.name);if(field==='slug')item.slugManual=true;apScheduleDraftSave()});
 document.querySelector('#apFileList')?.addEventListener('change',e=>{const field=e.target.dataset.apField;if(!field)return;const row=e.target.closest('[data-ap-row]'),item=autoPilotFiles[Number(row?.dataset.apRow)];if(!item)return;if(field==='seoKeywords')item.seoKeywords=e.target.value.split(',').map(v=>v.trim()).filter(Boolean);else item[field]=e.target.value;if(field==='slug')item.slugManual=true;apScheduleDraftSave()});
