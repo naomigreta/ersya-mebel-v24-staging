@@ -1,0 +1,84 @@
+PANDUAN MENGAKTIFKAN GRAFIK PENGUNJUNG ERSYA MEBEL
+====================================================
+
+Grafik statistik berada HANYA di panel Admin > Statistik Pengunjung.
+Tidak ada grafik, jumlah kunjungan, daftar kota, atau kueri pencarian yang
+ditampilkan pada website publik.
+
+DATA YANG DITAMPILKAN
+---------------------
+1. Pengunjung unik, sesi, dan tampilan halaman dari Google Analytics 4.
+2. Tren pengunjung harian.
+3. Perangkat: desktop, mobile/HP, dan tablet.
+4. Kota pengunjung (perkiraan yang disediakan Google Analytics).
+5. Halaman yang paling banyak dibuka.
+6. Kata pencarian Google, klik, impresi, dan posisi rata-rata dari Search Console.
+
+PENTING: ID PENGUKURAN, ID STREAM, DAN ID PROPERTI BERBEDA
+----------------------------------------------------------
+Measurement ID GA4 ERSYA MEBEL: G-PH87X8PJG9
+Stream ID yang sudah dicatat: 16464145086
+
+Fungsi pelaporan memerlukan NUMERIC GA4 PROPERTY ID, bukan Measurement ID dan
+bukan Stream ID. Temukan melalui Google Analytics:
+Admin > Property settings > Property details > Property ID.
+
+LANGKAH PERSIAPAN GOOGLE CLOUD
+------------------------------
+1. Buka Google Cloud Console dan pilih/buat project Google Cloud.
+2. Aktifkan Google Analytics Data API.
+3. Aktifkan Google Search Console API.
+4. Buat Service Account khusus baca-laporan ERSYA MEBEL.
+5. Buat key JSON untuk service account tersebut dan unduh berkas JSON.
+6. Catat alamat email service account (client_email) dari berkas JSON.
+
+BERI AKSES BACA SAJA
+--------------------
+1. Google Analytics > Admin > Property access management.
+   Tambahkan email service account sebagai Viewer pada properti ERSYA MEBEL.
+2. Google Search Console > properti https://ersyafurniture.netlify.app/
+   > Settings > Users and permissions.
+   Tambahkan email service account sebagai Full user agar API dapat membaca
+   performa penelusuran. Jangan berikan akses Owner bila tidak diperlukan.
+
+NETLIFY ENVIRONMENT VARIABLES
+-----------------------------
+Pada Netlify project produksi ersyafurniture:
+Site configuration > Environment variables, tambahkan:
+
+ERSYA_GOOGLE_SERVICE_ACCOUNT_JSON
+Nilai: seluruh isi berkas JSON service account. Simpan sebagai secret,
+jangan pernah dimasukkan ke HTML, GitHub, atau browser.
+
+ERSYA_GA4_PROPERTY_ID
+Nilai: ID Properti GA4 berupa angka yang ditemukan di Property details.
+JANGAN isi dengan G-PH87X8PJG9 atau Stream ID 16464145086.
+
+ERSYA_GSC_SITE_URL
+Nilai: https://ersyafurniture.netlify.app/
+
+Jangan menghapus atau mengganti environment variable Gemini, Supabase,
+Cloudinary, atau variable produksi yang sudah ada. Tambahkan tiga variable
+di atas sebagai tambahan. Setelah semua variable disimpan, lakukan deploy
+agar Netlify Function mendapat konfigurasi terbaru.
+
+PENGECEKAN
+----------
+1. Login panel Admin menggunakan akun role Admin.
+2. Buka menu Statistik Pengunjung.
+3. Pilih 7, 30, atau 90 hari lalu tekan Perbarui Data.
+4. Bila GA4 dan Search Console belum memberi data, panel akan menampilkan
+   pesan kesalahan per layanan. Panel tidak akan menampilkan data palsu.
+5. Laporan Search Console menggunakan data sampai beberapa hari sebelum hari
+   ini karena data penelusuran Google tidak selalu langsung lengkap.
+
+KEAMANAN
+--------
+- Endpoint laporan hanya menerima sesi Supabase yang valid dengan role Admin.
+- Data Google dibaca di Netlify Function di sisi server.
+- JSON service account tidak pernah dikirim ke browser.
+- Permintaan laporan memakai cache no-store.
+- Akun Kasir tidak dapat membuka panel maupun endpoint laporan.
+- Grafik hanya ditambahkan ke public/admin.html, tidak ke public/index.html.
+- Tidak diperlukan SQL, perubahan tabel, atau Supabase service_role key.
+
