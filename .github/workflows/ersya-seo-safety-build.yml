@@ -32,3 +32,72 @@ jobs:
 
       - name: Run full build and regression suite
         run: npm run build
+
+  package:
+    name: Build final deploy package (no deploy)
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Guard locked Admin, PWA, Gemini files
+        run: |
+          git fetch origin main
+          git diff --exit-code origin/main...HEAD -- \
+            public/admin.html \
+            public/manifest.webmanifest \
+            public/sw.js \
+            public/icons \
+            public/ersya-supabase-config.js \
+            netlify/functions/analyze-product-image.js
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Build production package and ZIP
+        env:
+          CONTEXT: production
+        run: |
+          set -euo pipefail
+          npm run build
+          mkdir -p release
+          SHA="$(git rev-parse HEAD)"
+          cat > PAKET-FINAL-READY-DEPLOY.txt <<EOF
+          ERSYA MEBEL V24.2.4 — SEO RELEASE PACKAGE
+          Source branch: seo/fix-product-url-redirect
+          Source commit: ${SHA}
+          Production site: https://ersyafurniture.netlify.app/
+          GA4 measurement ID: G-PH87X8PJG9
+
+          Netlify build settings:
+          Build command: npm run build
+          Publish directory: public
+          Functions directory: netlify/functions
+          Build context for the live site: production
+
+          This package does not contain a Netlify deploy action. Deploy only after reviewing
+          the source and confirming the target production site. Keep existing Netlify
+          environment variables and secrets unchanged. Do not execute SQL files in this
+          package as part of this SEO release.
+
+          Public tracking uses GA4 on production pages. The requested visitor charts,
+          device/city dashboard, and search-query reporting are NOT implemented in this
+          release. They are reserved for the authenticated Admin panel only; no analytics
+          charts or reports are added to the public website. Admin/PWA/Auto Pilot/Gemini
+          files are protected and unchanged in this SEO branch.
+          EOF
+          zip -qr release/ERSYA-MEBEL-V24.2.4-SEO-FINAL-READY.zip . \
+            -x "./.git/*" "./.source-package/*" "./node_modules/*" "./release/*"
+
+      - name: Upload final deploy package
+        uses: actions/upload-artifact@v4
+        with:
+          name: ERSYA-MEBEL-V24.2.4-SEO-FINAL-READY
+          path: release/ERSYA-MEBEL-V24.2.4-SEO-FINAL-READY.zip
+          if-no-files-found: error
+          retention-days: 30
