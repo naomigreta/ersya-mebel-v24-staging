@@ -3,6 +3,7 @@ const BUILD_DEPLOY_CONTEXT = require('../deploy-context.js');
 const SUPABASE_URL = 'https://waartnvrptyzqfufpmcs.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_xTIrqu3MrPg9w_4La7CMbA_xxk7oOYA';
 const SITE_ORIGIN = 'https://ersyafurniture.netlify.app';
+const SEO_PAGES = require('../../lib/seo-pages.js');
 function xml(value) {
   return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
 }
@@ -24,6 +25,9 @@ exports.handler = async function() {
   try {
     const urls = [`  <url><loc>${SITE_ORIGIN}/</loc></url>`];
     if (await shouldIndex()) {
+      for (const page of SEO_PAGES) {
+        urls.push(`  <url><loc>${xml(`${SITE_ORIGIN}/${page.slug}/`)}</loc></url>`);
+      }
       const endpoint = new URL(`${SUPABASE_URL}/rest/v1/products`);
       endpoint.searchParams.set('select','slug,updated_at');
       endpoint.searchParams.set('published','eq.true');
