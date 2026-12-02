@@ -1,0 +1,34 @@
+name: ERSYA SEO safety build
+
+on:
+  push:
+    branches:
+      - seo/fix-product-url-redirect
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Build and regression tests (${{ matrix.deploy_context }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        deploy_context:
+          - production
+          - deploy-preview
+    env:
+      CONTEXT: ${{ matrix.deploy_context }}
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Run full build and regression suite
+        run: npm run build
