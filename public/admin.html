@@ -555,6 +555,7 @@ async function apRestoreAdminState(){
  if(!["dashboard","products","analytics","add","autopilot","settings","seo","users","tools","go-live"].includes(lastPanel))lastPanel="dashboard";
  // Restore the panel before waiting for IndexedDB so returning from Android gallery does not flash/reset to dashboard.
  switchPanel(lastPanel);
+ if(lastPanel==="analytics")loadAnalyticsDashboard();
  let draftRestored=false;
  try{draftRestored=await apRestoreDraft()}catch(error){console.warn("Pemulihan draft Auto Pilot gagal",error)}
  if(draftRestored&&lastPanel!=="autopilot")switchPanel("autopilot");
