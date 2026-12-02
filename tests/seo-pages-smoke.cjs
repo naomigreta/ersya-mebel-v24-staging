@@ -4,6 +4,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const pages = require('../lib/seo-pages.js');
 const root = path.join(__dirname, '..', 'public');
+const buildContext = process.env.ERSYA_DEPLOY_CONTEXT || require('../netlify/deploy-context.js');
+const expectedRobots = buildContext === 'production'
+  ? /<meta name="robots" content="index,follow,max-image-preview:large">/
+  : /<meta name="robots" content="noindex,nofollow">/;
 assert.equal(pages.length, 10, 'Expected ten first-wave SEO landing pages');
 const slugs = new Set();
 const titles = new Set();
@@ -18,7 +22,7 @@ for (const page of pages) {
   const html = fs.readFileSync(file, 'utf8');
   assert.match(html, /<title>[^<]+<\/title>/, page.slug + ': title missing');
   assert.match(html, /<meta name="description" content="[^"]+"/, page.slug + ': description missing');
-  assert.match(html, /<meta name="robots" content="index,follow,max-image-preview:large">/, page.slug + ': production page should be indexable in production build');
+  assert.match(html, expectedRobots, page.slug + ': robots directive must match the deployment context');
   assert.match(html, /<link rel="canonical" href="https:\/\/ersyafurniture\.netlify\.app\/[a-z0-9-]+\/">/, page.slug + ': canonical missing');
   assert.match(html, /<h1>[^<]+<\/h1>/, page.slug + ': H1 missing');
   assert.match(html, /application\/ld\+json/, page.slug + ': structured data missing');
