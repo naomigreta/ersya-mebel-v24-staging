@@ -65,6 +65,8 @@ global.fetch = async (input, init = {}) => {
   assert.equal(sitemap.statusCode, 200);
   assert.equal(sitemap.headers['X-Robots-Tag'], 'index, follow');
   assert.match(sitemap.body, /<loc>https:\/\/ersyafurniture\.netlify\.app\/produk\/kursi-cafe-besi\/<\/loc>/);
+  assert.match(sitemap.body, /<loc>https:\/\/ersyafurniture\.netlify\.app\/furniture-besi-custom\/<\/loc>/, 'static furniture SEO pages must be included in sitemap');
+  assert.match(sitemap.body, /<loc>https:\/\/ersyafurniture\.netlify\.app\/pintu-henderson\/<\/loc>/, 'metalwork SEO pages must be included in sitemap');
   assert.match(sitemap.body, /<lastmod>2026-10-27T10:00:00\.000Z<\/lastmod>/);
 
   process.env.ERSYA_DEPLOY_CONTEXT = 'deploy-preview';
