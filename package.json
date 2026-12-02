@@ -4,7 +4,7 @@
   "private": true,
   "type": "commonjs",
   "scripts": {
-    "verify": "node scripts/verify-build.mjs && node tests/functions-smoke.cjs && node tests/analyze-product-image-smoke.cjs && node tests/deploy-context-build-smoke.cjs && node tests/autopilot-schedule-smoke.cjs && node tests/supabase-lite-smoke.cjs && node tests/admin-render-security-smoke.cjs && node tests/base64-storage-regression-smoke.cjs && node tests/seo-routing-regression-smoke.cjs",
-    "build": "node scripts/inject-deploy-context.cjs && npm run verify"
+    "verify": "node scripts/verify-build.mjs && node tests/functions-smoke.cjs && node tests/analyze-product-image-smoke.cjs && node tests/deploy-context-build-smoke.cjs && node tests/autopilot-schedule-smoke.cjs && node tests/supabase-lite-smoke.cjs && node tests/admin-render-security-smoke.cjs && node tests/base64-storage-regression-smoke.cjs && node tests/seo-routing-regression-smoke.cjs && node tests/seo-pages-smoke.cjs",
+    "build": "node scripts/inject-deploy-context.cjs && node scripts/generate-seo-pages.cjs && npm run verify"
   }
 }
