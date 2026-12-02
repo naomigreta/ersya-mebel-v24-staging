@@ -47,7 +47,7 @@ function pageShell({title, description, canonical, robots, body, image, schema, 
 <title>${esc(title)}</title><meta name="description" content="${esc(description)}">${keywordsMeta}
 <meta name="robots" content="${esc(robots)}"><meta name="googlebot" content="${esc(robots)},max-image-preview:large">
 <link rel="canonical" href="${esc(canonical)}"><meta name="author" content="ERSYA MEBEL">
-<meta name="theme-color" content="#214a36">${isProductionContext() ? '<script async src="https://www.googletagmanager.com/gtag/js?id=G-PH87X8PJG9"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){window.dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-PH87X8PJG9');</script>' : ''}<meta property="og:site_name" content="ERSYA MEBEL">
+<meta name="theme-color" content="#214a36">${isProductionContext() ? '<script async src="https://www.googletagmanager.com/gtag/js?id=G-PH87X8PJG9"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){window.dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-PH87X8PJG9");</script>' : ''}<meta property="og:site_name" content="ERSYA MEBEL">
 <meta property="og:locale" content="id_ID"><meta property="og:type" content="product">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${esc(canonical)}"><meta property="og:image" content="${esc(image)}"><meta property="og:image:alt" content="${esc(title)}">
