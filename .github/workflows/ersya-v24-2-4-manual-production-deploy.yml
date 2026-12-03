@@ -1,0 +1,61 @@
+name: ERSYA V24.2.4 manual production deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Konfirmasi eksplisit sebelum menerbitkan ke produksi"
+        required: true
+        type: choice
+        options:
+          - "NO - batalkan"
+          - "DEPLOY PRODUCTION"
+        default: "NO - batalkan"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ersya-production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy-production:
+    if: github.ref == 'refs/heads/seo/fix-product-url-redirect' && inputs.confirm == 'DEPLOY PRODUCTION'
+    runs-on: ubuntu-latest
+    env:
+      CONTEXT: production
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+      NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+    steps:
+      - name: Checkout audited V24.2.4 source
+        uses: actions/checkout@v4
+        with:
+          ref: seo/fix-product-url-redirect
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Verify Netlify credentials exist
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$NETLIFY_AUTH_TOKEN" || { echo "Missing GitHub Actions secret NETLIFY_AUTH_TOKEN"; exit 1; }
+          test -n "$NETLIFY_SITE_ID" || { echo "Missing GitHub Actions secret NETLIFY_SITE_ID"; exit 1; }
+
+      - name: Build V24.2.4 and run regression tests
+        run: npm run build
+
+      - name: Deploy built site and Netlify Functions to existing production project
+        run: |
+          npx --yes netlify-cli@23.11.0 deploy \
+            --prod \
+            --no-build \
+            --dir=public \
+            --functions=netlify/functions \
+            --site="$NETLIFY_SITE_ID" \
+            --auth="$NETLIFY_AUTH_TOKEN" \
+            --message="ERSYA MEBEL V24.2.4 SEO audited release" \
+            --json
