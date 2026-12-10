@@ -55,7 +55,7 @@ function staticUrls() {
 exports.handler = async function () {
   const indexAllowed = await shouldIndex();
   if (!indexAllowed) {
-    return reply(200, '<?xml version="1.0" encoding="UTF-8"?>\\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>', false);
+    return reply(200, '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>', false);
   }
 
   const urls = staticUrls();
@@ -93,6 +93,6 @@ exports.handler = async function () {
     console.error('ERSYA sitemap product URLs skipped:', error && error.message || error);
   }
 
-  const body = `<?xml version="1.0" encoding="UTF-8"?>\\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\\n${urls.join('\\n')}\\n</urlset>`;
+  const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>`;
   return reply(200, body, true);
 };
