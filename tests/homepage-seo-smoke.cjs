@@ -7,7 +7,7 @@ const html = fs.readFileSync(path.join(__dirname, '../public/index.html'), 'utf8
 const context = process.env.ERSYA_DEPLOY_CONTEXT || require('../netlify/deploy-context.js');
 
 assert.match(html, /<title>Mebel Besi Jepara &amp; Furniture Besi Kayu \| ERSYA MEBEL<\/title>/);
-assert.match(html, /<meta[^>]+name="description"[^>]+ERSYA MEBEL Jepara mengerjakan mebel besi, meja besi/);
+assert.match(html, /meta content="ERSYA MEBEL Jepara mengerjakan mebel besi, meja besi[^"]*" name="description"/);
 assert.match(html, /<h1>Mebel Besi Jepara dan Furniture Besi-Kayu untuk Cafe, Resto, dan Rumah<\/h1>/);
 assert.match(html, /ERSYA MEBEL berfokus pada mebel besi Jepara dan furniture kombinasi besi-kayu/);
 assert.match(html, /rel="canonical" href="https:\/\/ersyafurniture\.netlify\.app\//);
