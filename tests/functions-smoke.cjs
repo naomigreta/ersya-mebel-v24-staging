@@ -81,8 +81,8 @@ global.fetch = async (input, init = {}) => {
   productListUnavailable = true;
   const fallbackSitemap = await sitemapModule.handler({});
   assert.equal(fallbackSitemap.statusCode, 200, 'temporary product API failures must not break sitemap response');
-  assert.match(fallbackSitemap.body, /\\/mebel-besi-jepara\\//, 'static furniture URLs must survive product API failures');
-  assert.doesNotMatch(fallbackSitemap.body, /\\/produk\\//, 'dynamic product URLs are omitted when product API is unavailable');
+  assert.ok(fallbackSitemap.body.includes('/mebel-besi-jepara/'), 'static furniture URLs must survive product API failures');
+  assert.ok(!fallbackSitemap.body.includes('/produk/'), 'dynamic product URLs are omitted when product API is unavailable');
   productListUnavailable = false;
 
   allowIndex = false;
