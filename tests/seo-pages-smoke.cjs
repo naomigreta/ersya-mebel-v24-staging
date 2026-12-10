@@ -5,10 +5,9 @@ const path = require('node:path');
 const pages = require('../lib/seo-pages.js');
 const root = path.join(__dirname, '..', 'public');
 const buildContext = process.env.ERSYA_DEPLOY_CONTEXT || require('../netlify/deploy-context.js');
-const expectedRobots = buildContext === 'production'
-  ? /<meta name="robots" content="index,follow,max-image-preview:large">/
-  : /<meta name="robots" content="noindex,nofollow">/;
-assert.equal(pages.length, 10, 'Expected ten first-wave SEO landing pages');
+const serviceSlugs = new Set(['pintu-henderson', 'pintu-lipat-besi', 'kanopi-besi', 'pagar-besi', 'teralis-besi']);
+const primarySlugs = new Set(['furniture-besi-custom', 'furniture-cafe', 'kursi-cafe-besi', 'meja-cafe-besi', 'mebel-besi-jepara']);
+assert.equal(pages.length, 10, 'Expected ten existing SEO landing pages; no new service pages are added');
 const slugs = new Set();
 const titles = new Set();
 for (const page of pages) {
@@ -22,7 +21,12 @@ for (const page of pages) {
   const html = fs.readFileSync(file, 'utf8');
   assert.match(html, /<title>[^<]+<\/title>/, page.slug + ': title missing');
   assert.match(html, /<meta name="description" content="[^"]+"/, page.slug + ': description missing');
-  assert.match(html, expectedRobots, page.slug + ': robots directive must match the deployment context');
+  const expectedRobots = buildContext === 'production'
+    ? (serviceSlugs.has(page.slug) ? /<meta name="robots" content="noindex,follow">/ : /<meta name="robots" content="index,follow,max-image-preview:large">/)
+    : /<meta name="robots" content="noindex,nofollow">/;
+  assert.match(html, expectedRobots, page.slug + ': robots directive must match page role and deployment context');
+  if (serviceSlugs.has(page.slug)) assert.equal(page.indexable, false, page.slug + ' must remain accessible but noindex');
+  if (primarySlugs.has(page.slug)) assert.notEqual(page.indexable, false, page.slug + ' must remain a primary indexable furniture page');
   if (buildContext === 'production') {
     assert.match(html, /G-PH87X8PJG9/, page.slug + ': GA4 measurement ID missing');
   } else {

@@ -4,6 +4,8 @@ const sitemapModule = require('../netlify/functions/sitemap.js');
 const originalFetch = global.fetch;
 const apiRequests = [];
 const priorDeployContext = process.env.ERSYA_DEPLOY_CONTEXT;
+let allowIndex = true;
+let productListUnavailable = false;
 const product = {
   id: 'p_test_1',
   name: 'Kursi Cafe Besi',
@@ -24,13 +26,14 @@ global.fetch = async (input, init = {}) => {
   const url = new URL(String(input));
   apiRequests.push({ url: url.href, headers: init.headers || {} });
   if (url.pathname.endsWith('/site_settings')) {
-    return new Response(JSON.stringify([{ allow_index: true }]), { status: 200, headers: { 'content-type': 'application/json' } });
+    return new Response(JSON.stringify([{ allow_index: allowIndex }]), { status: 200, headers: { 'content-type': 'application/json' } });
   }
   if (url.pathname.endsWith('/products')) {
     if (url.searchParams.get('slug') === 'eq.kursi-cafe-besi') {
       return new Response(JSON.stringify([product]), { status: 200, headers: { 'content-type': 'application/json' } });
     }
     if (url.searchParams.get('select') === 'slug,updated_at') {
+      if (productListUnavailable) return new Response('temporarily unavailable', { status: 503 });
       return new Response(JSON.stringify([{ slug: 'kursi-cafe-besi', updated_at: product.updated_at }]), { status: 200, headers: { 'content-type': 'application/json' } });
     }
     return new Response(JSON.stringify([]), { status: 200, headers: { 'content-type': 'application/json' } });
@@ -67,9 +70,26 @@ global.fetch = async (input, init = {}) => {
   assert.equal(sitemap.statusCode, 200);
   assert.equal(sitemap.headers['X-Robots-Tag'], 'index, follow');
   assert.match(sitemap.body, /<loc>https:\/\/ersyafurniture\.netlify\.app\/produk\/kursi-cafe-besi\/<\/loc>/);
-  assert.match(sitemap.body, /<loc>https:\/\/ersyafurniture\.netlify\.app\/furniture-besi-custom\/<\/loc>/, 'static furniture SEO pages must be included in sitemap');
-  assert.match(sitemap.body, /<loc>https:\/\/ersyafurniture\.netlify\.app\/pintu-henderson\/<\/loc>/, 'metalwork SEO pages must be included in sitemap');
-  assert.match(sitemap.body, /<lastmod>2026-10-27T10:00:00\.000Z<\/lastmod>/);
+  for (const slug of ['furniture-besi-custom', 'furniture-cafe', 'kursi-cafe-besi', 'meja-cafe-besi', 'mebel-besi-jepara']) {
+    assert.ok(sitemap.body.includes('<loc>https://ersyafurniture.netlify.app/' + slug + '/</loc>'), slug + ' must remain in the primary furniture sitemap');
+  }
+  for (const slug of ['pintu-henderson', 'pintu-lipat-besi', 'kanopi-besi', 'pagar-besi', 'teralis-besi']) {
+    assert.doesNotMatch(sitemap.body, new RegExp('/' + slug + '/'), slug + ' is a secondary noindex service page and must not enter the sitemap');
+  }
+  assert.ok(sitemap.body.includes('<lastmod>2026-10-27T10:00:00.000Z</lastmod>'));
+
+  productListUnavailable = true;
+  const fallbackSitemap = await sitemapModule.handler({});
+  assert.equal(fallbackSitemap.statusCode, 200, 'temporary product API failures must not break sitemap response');
+  assert.ok(fallbackSitemap.body.includes('/mebel-besi-jepara/'), 'static furniture URLs must survive product API failures');
+  assert.ok(!fallbackSitemap.body.includes('/produk/'), 'dynamic product URLs are omitted when product API is unavailable');
+  productListUnavailable = false;
+
+  allowIndex = false;
+  const disabledSitemap = await sitemapModule.handler({});
+  assert.equal(disabledSitemap.headers['X-Robots-Tag'], 'noindex, nofollow');
+  assert.doesNotMatch(disabledSitemap.body, /<loc>/, 'when site indexing is disabled the sitemap must be empty');
+  allowIndex = true;
 
   process.env.ERSYA_DEPLOY_CONTEXT = 'deploy-preview';
   const previewPage = await productModule.handler({ queryStringParameters: { slug: 'kursi-cafe-besi' } });
