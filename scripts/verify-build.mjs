@@ -104,7 +104,13 @@ if (!adminHtml.includes('persistableProducts(products)') || !adminHtml.includes(
 if (adminHtml.includes('const obj=JSON.stringify(p).replace(/</g,"\\u003c")')) failures.push('Render Admin masih memakai pola escaping JSON yang tidak aman untuk atribut HTML.');
 if (!productFunction.includes("require('../deploy-context.js')") || !productFunction.includes("process.env.ERSYA_DEPLOY_CONTEXT || BUILD_DEPLOY_CONTEXT")) failures.push('Halaman produk harus memakai konteks yang disematkan pada build dan mendukung override runtime.');
 const sitemapFunction = fs.readFileSync(path.join(root, 'netlify/functions/sitemap.js'), 'utf8');
-if (!sitemapFunction.includes("require('../deploy-context.js')") || !sitemapFunction.includes("process.env.ERSYA_DEPLOY_CONTEXT || BUILD_DEPLOY_CONTEXT") || !sitemapFunction.includes("'X-Robots-Tag':production?'index, follow':'noindex, nofollow'")) failures.push('Sitemap harus memakai konteks yang disematkan pada build dan menghalangi indexing pada preview.');
+if (!sitemapFunction.includes("require('../deploy-context.js')") ||
+    !sitemapFunction.includes("function isProduction()") ||
+    !sitemapFunction.includes("(process.env.ERSYA_DEPLOY_CONTEXT || BUILD_DEPLOY_CONTEXT) === 'production'") ||
+    !sitemapFunction.includes("'X-Robots-Tag': indexable ? 'index, follow' : 'noindex, nofollow'") ||
+    !sitemapFunction.includes("page.indexable === false")) {
+  failures.push('Sitemap harus memakai konteks build/runtime, menghormati status index per halaman, dan menghalangi indexing pada preview.');
+}
 if (!fs.existsSync(path.join(root, 'scripts/inject-deploy-context.cjs')) || !fs.existsSync(path.join(root, 'netlify/deploy-context.js'))) failures.push('Build context injector dan nilai default fungsi serverless harus tersedia.');
 const netlifyConfig = fs.readFileSync(path.join(root, 'netlify.toml'), 'utf8');
 if (!netlifyConfig.includes('command = "npm run build"')) failures.push('Build Netlify harus menyematkan konteks deploy sebelum membundel fungsi.');
