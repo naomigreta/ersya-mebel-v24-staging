@@ -40,7 +40,7 @@ jobs:
           set -euo pipefail
           git fetch origin seo/fix-product-url-redirect
           changed="$(git diff --name-only origin/seo/fix-product-url-redirect...HEAD)"
-          allowed='^(lib/seo-pages\.js|netlify/functions/sitemap\.js|package\.json|public/index\.html|scripts/generate-seo-pages\.cjs|scripts/inject-deploy-context\.cjs|tests/deploy-context-build-smoke\.cjs|tests/functions-smoke\.cjs|tests/homepage-seo-smoke\.cjs|tests/seo-pages-smoke\.cjs|\.github/workflows/ersya-seo-scope-check\.yml)$'
+          allowed='^(lib/seo-pages\.js|netlify/functions/sitemap\.js|package\.json|public/index\.html|scripts/generate-seo-pages\.cjs|scripts/inject-deploy-context\.cjs|scripts/verify-build\\.mjs|tests/deploy-context-build-smoke\.cjs|tests/functions-smoke\.cjs|tests/homepage-seo-smoke\.cjs|tests/seo-pages-smoke\.cjs|\.github/workflows/ersya-seo-scope-check\.yml)$'
           while IFS= read -r file; do
             [ -z "$file" ] && continue
             if ! printf '%s' "$file" | grep -Eq "$allowed"; then
