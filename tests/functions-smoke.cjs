@@ -71,12 +71,12 @@ global.fetch = async (input, init = {}) => {
   assert.equal(sitemap.headers['X-Robots-Tag'], 'index, follow');
   assert.match(sitemap.body, /<loc>https:\/\/ersyafurniture\.netlify\.app\/produk\/kursi-cafe-besi\/<\/loc>/);
   for (const slug of ['furniture-besi-custom', 'furniture-cafe', 'kursi-cafe-besi', 'meja-cafe-besi', 'mebel-besi-jepara']) {
-    assert.match(sitemap.body, new RegExp('<loc>https://ersyafurniture\\\\.netlify\\\\.app/' + slug + '/</loc>'), slug + ' must remain in the primary furniture sitemap');
+    assert.ok(sitemap.body.includes('<loc>https://ersyafurniture.netlify.app/' + slug + '/</loc>'), slug + ' must remain in the primary furniture sitemap');
   }
   for (const slug of ['pintu-henderson', 'pintu-lipat-besi', 'kanopi-besi', 'pagar-besi', 'teralis-besi']) {
     assert.doesNotMatch(sitemap.body, new RegExp('/' + slug + '/'), slug + ' is a secondary noindex service page and must not enter the sitemap');
   }
-  assert.match(sitemap.body, /<lastmod>2026-10-27T10:00:00\\.000Z<\\/lastmod>/);
+  assert.ok(sitemap.body.includes('<lastmod>2026-10-27T10:00:00.000Z</lastmod>'));
 
   productListUnavailable = true;
   const fallbackSitemap = await sitemapModule.handler({});
