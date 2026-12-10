@@ -7,7 +7,10 @@ const SITE = 'https://ersyafurniture.netlify.app';
 const PHONE = '6285803133261';
 const buildContext = require('../netlify/deploy-context.js');
 const production = (process.env.ERSYA_DEPLOY_CONTEXT || buildContext) === 'production';
-const robots = production ? 'index,follow,max-image-preview:large' : 'noindex,nofollow';
+function robotsForPage(page) {
+  if (!production) return 'noindex,nofollow';
+  return page.indexable === false ? 'noindex,follow' : 'index,follow,max-image-preview:large';
+}
 
 function esc(value) {
   return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
@@ -21,6 +24,7 @@ function safeJson(value) {
 const bySlug = new Map(pages.map(function (page) { return [page.slug, page]; }));
 for (const page of pages) {
   const canonical = SITE + '/' + page.slug + '/';
+  const robots = robotsForPage(page);
   const sections = page.sections.map(function (section) {
     return '<section><h2>' + esc(section.h) + '</h2>' + section.p.map(function (paragraph) {
       return '<p>' + esc(paragraph) + '</p>';
